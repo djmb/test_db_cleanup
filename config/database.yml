@@ -1,0 +1,110 @@
+<%
+  # Configure database via TARGET_DB environment variable
+  # Options: sqlite (default), postgres, mysql
+  target_db = ENV.fetch('TARGET_DB', 'sqlite').downcase
+%>
+
+<% if target_db == 'postgres' %>
+# PostgreSQL Configuration
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: test_db_cleanup_development
+
+test:
+  <<: *default
+  database: test_db_cleanup_test<%= ENV['TEST_ENV_NUMBER'] %>
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: test_db_cleanup_production
+    username: test_db_cleanup
+    password: <%= ENV["TEST_DB_CLEANUP_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    database: test_db_cleanup_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: test_db_cleanup_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: test_db_cleanup_production_cable
+    migrations_paths: db/cable_migrate
+
+<% elsif target_db == 'mysql' %>
+# MySQL Configuration
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: root
+  password:
+  socket: /var/run/mysqld/mysqld.sock
+
+development:
+  <<: *default
+  database: test_db_cleanup_development
+
+test:
+  <<: *default
+  database: test_db_cleanup_test<%= ENV['TEST_ENV_NUMBER'] %>
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: test_db_cleanup_production
+    username: test_db_cleanup
+    password: <%= ENV["TEST_DB_CLEANUP_DATABASE_PASSWORD"] %>
+  cache:
+    <<: *primary_production
+    database: test_db_cleanup_production_cache
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: test_db_cleanup_production_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: test_db_cleanup_production_cable
+    migrations_paths: db/cable_migrate
+
+<% else %>
+# SQLite Configuration (default)
+default: &default
+  adapter: sqlite3
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  <<: *default
+  database: storage/development.sqlite3
+
+test:
+  <<: *default
+  database: storage/test<%= ENV['TEST_ENV_NUMBER'] %>.sqlite3
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: storage/production.sqlite3
+  cache:
+    <<: *primary_production
+    database: storage/production_cache.sqlite3
+    migrations_paths: db/cache_migrate
+  queue:
+    <<: *primary_production
+    database: storage/production_queue.sqlite3
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *primary_production
+    database: storage/production_cable.sqlite3
+    migrations_paths: db/cable_migrate
+
+<% end %>
