@@ -16,7 +16,7 @@ gem "activesupport", github: "djmb/rails", branch: "parallel-test-table-reset-me
 gem "railties", github: "djmb/rails", branch: "parallel-test-table-reset-method-with-timing-debug"
 # Database adapters - configurable via TARGET_DB env variable (sqlite/postgres/mysql)
 gem "sqlite3", ">= 2.1"
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.6"
 gem "mysql2", "~> 0.5"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
